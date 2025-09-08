@@ -20,20 +20,22 @@ typedef enum {
 	WIFERR_BAD_DEV,
 	WIFERR_MANAGEMENT,
 	WIFERR_CONTROL,
-	WIFERR_DATA
-	PCAP_ERROR,
-	PCAP_WARNING,i
-	PCAP_CREATE,
-	PCAP_NOT_ACTIVE,
-	PCAP_WARNING_PROMISC_NOTSUP,
-	PCAP_WARNING_TSTAMP_TYPE_NOTSUP,
-	PCAP_ERROR_ACTIVATED,
-	PCAP_ERROR_NO_SUCH_DEVICE,
-	PCAP_ERROR_PERM_DENIED,
-	PCAP_ERROR_PROMISC_PERM_DENIED,
-	PCAP_ERROR_RFMON_NOTSUP,
-	PCAP_ERROR_IFACE_NOT_UP,
-	PCAP_ERROR_CAPTURE_NOTSUP,
+	WIFERR_DATA,
+	WIFERR_PCAP_ERROR,
+	WIFERR_PCAP_WARNING,
+	WIFERR_PCAP_CREATE,
+	WIFERR_PCAP_NOT_ACTIVE,
+	WIFERR_PCAP_WARNING_PROMISC_NOTSUP,
+	WIFERR_PCAP_WARNING_TSTAMP_TYPE_NOTSUP,
+	WIFERR_PCAP_ERROR_BREAK,
+	WIFERR_PCAP_ERROR_ACTIVATED,
+	WIFERR_PCAP_ERROR_NOT_ACTIVATED,
+	WIFERR_PCAP_ERROR_NO_SUCH_DEVICE,
+	WIFERR_PCAP_ERROR_PERM_DENIED,
+	WIFERR_PCAP_ERROR_PROMISC_PERM_DENIED,
+	WIFERR_PCAP_ERROR_RFMON_NOTSUP,
+	WIFERR_PCAP_ERROR_IFACE_NOT_UP,
+	WIFERR_PCAP_ERROR_CAPTURE_NOTSUP,
 	IDFK
 } wiferrcode;
 
@@ -42,10 +44,10 @@ struct wiferror {
 	struct wiferror			*next;
 };
 
-struct 80211_frame_control {
+struct _80211_frame_control {
 	byte 				protocol_version:2;
 	byte 				type:2;
-	byte				sub_type:2
+	byte				sub_type:2;
 	byte				to_ds:1;
 	byte				from_ds:1;
 	byte				more_fragments:1;
@@ -56,23 +58,23 @@ struct 80211_frame_control {
 	byte				htc:1
 };
 
-struct 80211_management_frame {
-	struct 80211_frame_control	fc;
+struct _80211_management_frame {
+	struct _80211_frame_control	fc;
 
 };
 
-struct 80211_control_frame {
+struct _80211_control_frame {
 
 };
 
-struct 80211_data_frame {
+struct _80211_data_frame {
 
 };
 
 union wifey_frame {
-	struct 80211_management_frame 	mf;
-	struct 80211_control_frame 	cf;
-	struct 80211_data_frame		df;
+	struct _80211_management_frame 	*mf;
+	struct _80211_control_frame 	*cf;
+	struct _80211_data_frame	*df;
 };
 
 /**
@@ -121,6 +123,10 @@ extern struct wiferror *wifey_process_frame(byte *frame, union wifey_frame *proc
  * @param out the output stream to print to
  * @return a wiferror linked list for debugging
  */
-extern wiferror *wifey_print_management_frame(struct 80211_management_frame *frame, FILE *out);
+extern struct wiferror *wifey_print_management_frame(struct _80211_management_frame *frame, FILE *out);
+
+extern struct wiferror *wifey_print_control_frame(struct _80211_control_frame *frame, FILE *out);
+
+extern struct wiferror *wifey_print_data_frame(struct _80211_data_frame *frame, FILE *out);
 
 #endif //__WIFEY_H__

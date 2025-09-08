@@ -1,6 +1,6 @@
 CC=gcc
 SRC=src/main
-DEPS=src/include/std
+DEPS=src/include
 BUILD=build
 
 $(BUILD)/pilot: $(SRC)/*.c $(DEPS)/*.h $(BUILD)
