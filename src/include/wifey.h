@@ -55,7 +55,7 @@ struct _80211_frame_control {
 	byte				power_management:1;
 	byte				more_data:1;
 	byte				protected_frame:1;
-	byte				htc:1
+	byte				htc:1;
 };
 
 struct _80211_management_frame {
@@ -117,16 +117,30 @@ extern struct wiferror *wifey_sniff_network(char *device, int duration, int max_
 extern struct wiferror *wifey_process_frame(byte *frame, union wifey_frame *processed);
 
 /**
- * Print an 802.11 management frame.
+ * Print the contents of an 802.11 management frame.
  *
- * @param frame a byte pointer to the frame to print
+ * @param frame a pointer to a struct containing the management frame
  * @param out the output stream to print to
  * @return a wiferror linked list for debugging
  */
 extern struct wiferror *wifey_print_management_frame(struct _80211_management_frame *frame, FILE *out);
 
+/**
+ * Print the contents of an 802.11 control frame.
+ *
+ * @param frame a pointer to a struct containing the control frame
+ * @param out the output stream to print to
+ * @return a wiferror linked list for debugging
+ */
 extern struct wiferror *wifey_print_control_frame(struct _80211_control_frame *frame, FILE *out);
 
+/**
+ * Print the contents of an 802.11 data frame.
+ *
+ * @param frame a pointer to a struct containing the data frame
+ * @param out the output stream to print to
+ * @return a wiferror linked list for debugging
+ */
 extern struct wiferror *wifey_print_data_frame(struct _80211_data_frame *frame, FILE *out);
 
 #endif //__WIFEY_H__

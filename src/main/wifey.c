@@ -172,11 +172,11 @@ extern struct wiferror *wifey_sniff_network(char *dev, int secs, int lim, FILE *
 		err -> errcode = WIFERR_PCAP_ERROR_IFACE_NOT_UP;
 		err -> next = NULL;
 		return err;
-	case PCAP_ERROR_CAPTURE_NOTSUP:
+	/*case PCAP_ERROR_CAPTURE_NOTSUP:
 		pcap_close(handle);
 		err -> errcode = WIFERR_PCAP_ERROR_CAPTURE_NOTSUP;
 		err -> next = NULL;
-		return err;
+		return err;*/
 	case PCAP_ERROR:
 		pcap_close(handle);
 		err -> errcode = WIFERR_PCAP_ERROR;
