@@ -6,10 +6,10 @@ project(WIFEY
 set(SRC "src/main")
 set(DEPS "src/include")
 add_executable(wifey
-        ${SRC}/pilot.c
-        ${SRC}/wifey.c
-		${SRC}/wifey_print.c
-		${SRC}/wiferror.c)
+	${SRC}/pilot.c
+	${SRC}/wifey.c
+	${SRC}/wifey_print.c
+	${SRC}/wiferror.c)
 find_library(LIBPCAP libpcap.so)
 find_path(SYSDEPS pcap.h)
 message(STATUS "pcap library: ${LIBPCAP}")

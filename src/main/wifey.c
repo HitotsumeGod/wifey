@@ -15,6 +15,8 @@ void wifey_pcap_handler(byte *u, const struct pcap_pkthdr *hdr, const byte *date
 	FILE *out;
 
 	out = (FILE *) u;
+	if (out != stdout)
+		fwrite(daten, hdr -> len, 1, out);
 	type = wifey_process_frame(daten, &frame);
 	switch (type -> errcode) {
 	case WIFERR_MANAGEMENT:
@@ -47,15 +49,15 @@ struct wiferror *wifey_process_frame(byte *frame, union wifey_frame *buf)
 	fc = (struct _80211_frame_control *) frame;
 	fr = *buf;
 	switch (fc -> type) {
-	case 0:
+	case 0b00:
 		fr.mf = (struct _80211_management_frame *) frame;
 		err -> errcode = WIFERR_MANAGEMENT;
 		break;
-	case 1:
+	case 0b01:
 		fr.cf = (struct _80211_control_frame *) frame;
 		err -> errcode = WIFERR_CONTROL;
 		break;
-	case 2:
+	case 0b10:
 		fr.df = (struct _80211_data_frame *) frame;
 		err -> errcode = WIFERR_DATA;
 		break;
