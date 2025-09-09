@@ -89,7 +89,7 @@ extern struct wiferror *globl_wiferror;
  * @param error_code the wiferrcode to process
  * @return a human-readable representation of the passed error code
  */
-extern char *wifey_process_wiferror(wiferrcode *error_code);
+extern char *wifey_process_wiferror(wiferrcode error_code);
 
 /**
  * Perform a network sniffing session and produce the results.

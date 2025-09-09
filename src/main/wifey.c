@@ -2,7 +2,7 @@
 #include <pcap.h>
 #include "wifey.h"
 
-#define BUFFER_TIMEOUT 10
+#define BUFFER_TIMEOUT 100
 
 struct wiferror *globl_wiferror;
 
@@ -29,10 +29,10 @@ void wifey_pcap_handler(byte *u, const struct pcap_pkthdr *hdr, const byte *date
 	default:
 		globl_wiferror = type;
 		return;
-	}	
+	}
 }
 
-extern struct wiferror *wifey_process_frame(byte *frame, union wifey_frame *buf)
+struct wiferror *wifey_process_frame(byte *frame, union wifey_frame *buf)
 {
 	struct wiferror *err;
 	struct _80211_frame_control *fc;
@@ -68,24 +68,7 @@ extern struct wiferror *wifey_process_frame(byte *frame, union wifey_frame *buf)
 	return err;
 }
 
-extern struct wiferror *wifey_print_management_frame(struct _80211_management_frame *frame, FILE *out)
-{
-	struct wiferror *err;
-
-	err = malloc(sizeof(struct wiferror));
-	if (!frame) {
-		err -> errcode = WIFERR_MALLOC;
-		err -> next = NULL;
-		return err;
-	}
-	fprintf(out, "   802.11 Frame Begin\n");
-	fprintf(out, "   ------------------\n");
-	fprintf(out, "   Frame Control ->\n");
-	fprintf(out, "      Version :");
-	return err;
-}
-
-extern struct wiferror *wifey_sniff_network(char *dev, int secs, int lim, FILE *out)
+struct wiferror *wifey_sniff_network(char *dev, int secs, int lim, FILE *out)
 {
 	struct wiferror *err;
 	pcap_t *handle;
