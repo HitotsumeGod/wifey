@@ -1,18 +1,22 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <pcap.h>
 #include "wifey.h"
+#include <linux/netlink.h>
+#include <linux/nl80211.h>
 
-int main(int argc, char *argv[])
+int main(void)
 {
-	FILE *out;
 
-	if ((out = fopen("frame.dump", "wb")) == NULL) {
-		fprintf(stderr, "%s\n", "error opening file");
-		return EXIT_FAILURE;
-	}
-	wiferrcode err = wifey_sniff_network("wlan0", 0, 100, stdout) -> errcode;
-	fclose(out);
-	printf("%s\n", wifey_process_wiferror(err));
-	return EXIT_SUCCESS;
+}
+
+byte *nl_get_fam_id(char *fam)
+{
+        struct nlmsghdr nlhdr;
+        struct genlmsghdr genlhdr;
+        struct nlattr attr;
+        byte *res;
+
+        nlhdr.nlmsg_type = GENL_ID_CTRL;
+        nlhdr.nlmsg_flags = NLM_F_REQUEST | NLM_F_ACK;
+        nlhdr.nlmsg_seq = 1;
+        nlhdr.nlmsg_pid = 0;
+
 }
