@@ -9,10 +9,21 @@
 #define __WIFEY_H__
 
 #include "ptools.h"
-#include <linux/nl80211.h>
 
-typedef byte uint8_t
+typedef byte uint8_t;
 
+struct netlink_attrib {
+        struct nlattr attr;
+        byte *value;
+}
+
+struct netlink_message {
+        struct nlmsghdr nlhdr;
+        struct genlmsghdr genlhdr;
+        struct netlink_attrib *nl_tlv;
+};
+
+extern struct netlink_message *nl_parse_nlmsg_reply(byte *netlink_reply);
 extern byte *nl_get_fam_id(char *family);
 
 #endif //__WIFEY_H__
