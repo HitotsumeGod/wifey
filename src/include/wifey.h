@@ -9,8 +9,7 @@
 #define __WIFEY_H__
 
 #include "ptools.h"
-
-typedef byte uint8_t;
+#include <linux/netlink.h>
 
 struct netlink_attrib {
         struct nlattr attr;

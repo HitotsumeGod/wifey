@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <asm/types.h>
+#include <sys/socket.h>
 #include <linux/netlink.h>
 #include <linux/nl80211.h>
 
@@ -45,8 +47,17 @@ byte *nl_get_fam_id(char *fam)
         nlm.nl_tlv -> attr = &attr;
         nlm.nl_tlv -> value = (byte *) fam;
         nlm.nlhdr.nlmsg_len = sizeof(struct nlmsghdr) + sizeof(struct genlmsghdr) + attr.nla_len;
-        nlsock = socket(AF_NETLINK, SOCK_RAW, NETLINK_GENERIC);
-        send(nlsock, &nlm, nlm.nlhdr.nlmsg_len, 0);
-        recv(nlsock, res, sizeof(res), 0); 
+        if ((nlsock = socket(AF_NETLINK, SOCK_RAW, NETLINK_GENERIC)) == -1) {
+                fprintf(stderr, "%s\n", ptools_handle_error(COMMON_SOCKET_ERR, NULL, NULL));
+                return NULL;
+        }
+        if (send(nlsock, &nlm, nlm.nlhdr.nlmsg_len, 0) == -1) {
+                fprintf(stderr, "%s\n", ptools_handle_error(COMMON_SEND_ERR, NULL, NULL));
+                return NULL;
+        }
+        if (recv(nlsock, res, sizeof(res), 0) == -1) {
+                fprintf(stderr, "%s\n", ptools_handle_error(COMMON_RECV_ERR, NULL, NULL));
+                return NULL;
+        }
         nlm_reply = nl_parse_nlmsg_reply(res);
 }
