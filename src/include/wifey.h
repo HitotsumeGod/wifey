@@ -9,12 +9,15 @@
 #define __WIFEY_H__
 
 #include "ptools.h"
+#include <stddef.h>
 #include <linux/netlink.h>
+#include <linux/genetlink.h>
+#include <linux/nl80211.h>
 
 struct netlink_attrib {
         struct nlattr attr;
         byte *value;
-}
+};
 
 struct netlink_message {
         struct nlmsghdr nlhdr;
@@ -22,7 +25,7 @@ struct netlink_message {
         struct netlink_attrib *nl_tlv;
 };
 
-extern struct netlink_message *nl_parse_nlmsg_reply(byte *netlink_reply);
+extern struct netlink_message *nl_parse_nlmsg_reply(byte *nlmsg, size_t length);
 extern byte *nl_get_fam_id(char *family);
 
 #endif //__WIFEY_H__
