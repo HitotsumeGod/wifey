@@ -25,7 +25,7 @@ struct netlink_message {
         struct netlink_attrib *nl_tlv;
 };
 
-extern struct netlink_message *nl_parse_nlmsg_reply(byte *nlmsg, size_t length);
-extern byte *nl_get_fam_id(char *family);
+extern struct errep *nl_parse_nlmsg_reply(byte *nlmsg, size_t length, struct netlink_message *results);
+extern struct errep *nl_get_fam_id(char *family, byte *results);
 
 #endif //__WIFEY_H__

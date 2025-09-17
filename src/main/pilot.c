@@ -1,10 +1,9 @@
 #include "wifey.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 int main(void)
 {
-        nl_get_fam_id("nl08211");
+        byte *res;
+
+        printf("%s", ptools_format_errors(nl_get_fam_id("nl08211", res)));
         return 0;
 }

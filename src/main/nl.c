@@ -1,19 +1,22 @@
 #include "wifey.h"
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <linux/netlink.h>
 #include <linux/nl80211.h>
 
-extern struct netlink_message *nl_parse_nlmsg_reply(byte *nl_buf, size_t len)
+extern struct errep *nl_parse_nlmsg_reply(byte *nl_buf, size_t len, struct netlink_message *res)
 {
+        struct errep *err;
+        char *fnname = "nl_parse_nlmsg_reply()";
         struct netlink_message *reply;
         struct netlink_attrib current, *temp;
         int point = 0, count = 0, lim = 2, attr_datalen = 0;
 
-        reply = malloc(sizeof(struct netlink_message));
+        if ((reply = malloc(sizeof(struct netlink_message))) == NULL) {
+                FILL_ERREP(err, fnname, "malloc() returned NULL when allocating netlink_message");
+                return err;
+        }
         memcpy(&reply -> nlhdr, nl_buf, sizeof(struct nlmsghdr));
         point += sizeof(struct nlmsghdr);
         memcpy(&reply -> genlhdr, nl_buf + point, sizeof(struct genlmsghdr));
@@ -32,16 +35,20 @@ extern struct netlink_message *nl_parse_nlmsg_reply(byte *nl_buf, size_t len)
                 for (int i = 0; i < attr_datalen; i++)
                         current.value[i] = *(nl_buf + point++);
                 count++;
-        }
-        return reply;
+        } 
+        res = reply;
+        FILL_ERREP(err, fnname, NULL);
+        return err;
 }
 
-byte *nl_get_fam_id(char *fam)
+struct errep *nl_get_fam_id(char *fam, byte *res)
 {
+        struct errep *err;
+        char *fnname = "nl_get_fam_id()";
         struct netlink_message nlm, *nlm_reply;
         struct nlattr attr;
         int nlsock, n;
-        byte res[65530];
+        byte buf[65530];
 
         nlm.nlhdr.nlmsg_type = GENL_ID_CTRL;
         nlm.nlhdr.nlmsg_flags = NLM_F_REQUEST | NLM_F_ACK;
@@ -56,16 +63,18 @@ byte *nl_get_fam_id(char *fam)
         nlm.nl_tlv -> value = (byte *) fam;
         nlm.nlhdr.nlmsg_len = sizeof(struct nlmsghdr) + sizeof(struct genlmsghdr) + attr.nla_len;
         if ((nlsock = socket(AF_NETLINK, SOCK_RAW, NETLINK_GENERIC)) == -1) {
-                fprintf(stderr, "%s\n", ptools_handle_error(COMMON_SOCKET_ERR, NULL, NULL));
-                return NULL;
+                FILL_ERREP(err, fnname, "socket creation error when generating generic netlink socket");
+                return err;
         }
         if (send(nlsock, &nlm, nlm.nlhdr.nlmsg_len, 0) == -1) {
-                fprintf(stderr, "%s\n", ptools_handle_error(COMMON_SEND_ERR, NULL, NULL));
-                return NULL;
+                FILL_ERREP(err, fnname, "libc send() error when transmitting netlink message to kernel");
+                return err;
         }
-        if (recv(nlsock, res, sizeof(res), 0) == -1) {
-                fprintf(stderr, "%s\n", ptools_handle_error(COMMON_RECV_ERR, NULL, NULL));
-                return NULL;
+        if (recv(nlsock, buf, sizeof(buf), 0) == -1) {
+                FILL_ERREP(err, fnname, "libc recv() error when receiving netlink message from kernel");
+                return err;
         }
-        nlm_reply = nl_parse_nlmsg_reply(res, 0);
+        err = nl_parse_nlmsg_reply(buf, 0, nlm_reply);
+        FILL_ERREP(err -> next, fnname, NULL);
+        return err;
 }
